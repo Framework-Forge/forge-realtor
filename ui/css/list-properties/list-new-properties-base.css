@@ -1,0 +1,301 @@
+/** NO NEW PROPERTIES - start **/
+
+.no-new-properties-base {
+    display: flex;
+    flex-direction: column;
+    
+    align-items: center;
+
+    position: absolute;
+    left: 60%;  
+    top: 47%;
+    -webkit-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);  
+}
+
+.no-new-properties-base > img {
+    width: 3vw;
+
+    margin-bottom: 0.8vw;
+}
+
+.no-new-properties-base > p {
+    color: var(--white-color);
+    font-size: 0.7vw;
+}
+
+.no-new-properties-base > button {
+    background-color: var(--blue-color);
+    font-size: 0.6vw;
+    font-weight: 500;
+
+    border-radius: 0.2vw;
+
+    padding: 0.2vw 0.9vw;
+    margin-top: 0.8vw;
+}
+/** NO NEW PROPERTIES - end **/
+
+/** LIST NEW PROPERTY FORM - start **/
+.list-new-property-form {
+    margin: 1vw;
+
+    min-height: 33vw;
+    border-radius: 0.1vw;
+
+    background: linear-gradient(0deg, #242424, #242424), linear-gradient(0deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1));
+
+    border-width: 0px, 1px, 1px, 1px;
+    border-style: solid;
+    border-color: var(--light-border-color);
+}
+
+.list-new-property-form > .header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    height: 2.1vw;
+    /* padding: 0.4vw; */
+    border-bottom: 0.1px solid var(--light-border-color);
+  }
+
+  .list-new-property-form > .header > .heading-title-wrapper {
+    display: flex;
+    flex-direction: row;
+    padding: 0.6vw;
+  }
+  .list-new-property-form > .header > .heading-title-wrapper > .add-icon {
+    margin-right: 0.5vw;
+    color: var(--blue-color);
+    font-size: 0.75vw;
+    padding: 0.05vw 0.1vw;
+  }
+  .list-new-property-form > .header > .heading-title-wrapper > p {
+    font-size: 0.7vw;
+    font-weight: 600;
+    margin-top: -0.15vw;
+  }
+  .list-new-property-form > .header > div > .chevron-icon {
+    color: var(--less-light-border-color);
+    padding: 0.6vw 0.6vw 0.2vw 0.2vw;
+    font-size: 0.75vw;
+  }
+
+  .list-new-property-form > .body-wrapper {
+    padding: 0.7vw 1.2vw;
+
+    display: flex;
+    flex-direction: row;
+
+    margin-top: 0.5vw;
+    height: 28.1vw;
+  }
+
+  .list-new-property-form > .body-wrapper > .left-column {
+    display: flex;
+    flex-direction: column;
+
+    width: 30%;
+  }
+  .list-new-property-form > .body-wrapper > .left-column > .title {
+    font-size: 0.7vw;
+    font-weight: 600;
+  }
+  .list-new-property-form > .body-wrapper > .left-column > .info {
+    font-size: 0.6vw;
+    font-weight: 400;
+
+    color: var(--white-color);
+
+    margin-top: 0.3vw;
+  }
+
+  /* .list-new-property-form > .body-wrapper > .right-column {
+
+  } */
+
+  .list-new-property-form > .list-new-property-form-footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+
+    background-color: var(--footer-color);
+    height: 2.3vw;
+    padding: 0.55vw 1vw;
+  }
+  .list-new-property-form > .list-new-property-form-footer > button {
+    border-radius: 0.1vw;
+
+    width: fit-content;
+
+    font-size: 0.5vw;
+    font-weight: 600;
+
+    padding: 0.15vw 0.5vw;
+    text-align: center;
+
+    display: flex;
+    flex-direction: row;
+
+    background: linear-gradient(0deg, #313131, #313131), linear-gradient(0deg, var(--light-border-color-2), var(--light-border-color-2));
+    border: 0.1px solid var(--light-border-color-2);
+  }
+/** LIST NEW PROPERTY FORM - end **/
+/* Forge creator usability pass */
+.list-new-property-form {
+  box-shadow: 0 0.6vw 2vw rgba(0, 0, 0, 0.35);
+}
+
+.list-new-property-form > .body-wrapper {
+  scrollbar-gutter: stable;
+}
+
+.list-new-property-form > .body-wrapper > .right-column {
+  width: 70%;
+  padding-right: 0.6vw;
+}
+
+.creator-section {
+  padding: 0.55vw;
+  border: 1px solid var(--light-border-color);
+  border-radius: 0.25vw;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.creator-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6vw;
+  margin-bottom: 0.45vw;
+}
+
+.creator-section-heading .label,
+.taxes-section > .label {
+  font-size: 0.64vw;
+  font-weight: 650;
+}
+
+.field-help {
+  margin-top: 0.12vw;
+  color: var(--light-border-color-6);
+  font-size: 0.48vw;
+  line-height: 1.35;
+}
+
+.add-door-button {
+  white-space: nowrap;
+  padding: 0.28vw 0.55vw !important;
+}
+
+.add-door-button i {
+  margin-right: 0.2vw;
+}
+
+.door-action-row {
+  display: grid !important;
+  grid-template-columns: 3.8vw minmax(6vw, auto) auto auto;
+  align-items: center;
+  gap: 0.4vw;
+  margin-bottom: 0.4vw;
+  padding: 0.35vw;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.2vw;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.door-action-row > * {
+  margin-left: 0 !important;
+}
+
+.door-index {
+  font-size: 0.52vw;
+  font-weight: 600;
+  color: var(--light-border-color-8);
+}
+
+.remove-door-button {
+  width: 1.45vw;
+  height: 1.45vw;
+  border: 1px solid rgba(220, 38, 38, 0.5);
+  border-radius: 0.18vw;
+  background: rgba(220, 38, 38, 0.13);
+  font-size: 0.52vw;
+}
+
+.remove-door-button i {
+  color: #ff6b6b;
+}
+
+.taxes-section > .field-help {
+  margin-bottom: 0.5vw;
+}
+
+.tax-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45vw;
+}
+
+.tax-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35vw;
+  padding: 0.5vw;
+  border: 1px solid var(--light-border-color);
+  border-radius: 0.22vw;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.tax-card > p {
+  padding-bottom: 0.25vw;
+  border-bottom: 1px solid var(--light-border-color);
+  font-size: 0.55vw;
+  font-weight: 650;
+}
+
+.tax-card > p i {
+  width: 0.85vw;
+  color: var(--blue-color);
+}
+
+.tax-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18vw;
+  color: var(--light-border-color-6);
+  font-size: 0.45vw;
+}
+
+.tax-card input {
+  width: 100%;
+  padding: 0.32vw 0.4vw;
+  border: 1px solid var(--light-border-color-2);
+  border-radius: 0.15vw;
+  background: #313131;
+  color: var(--white-color);
+  font-size: 0.5vw;
+}
+
+.list-new-property-form > .list-new-property-form-footer {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.list-new-property-form > .list-new-property-form-footer > span {
+  color: var(--light-border-color-6);
+  font-size: 0.48vw;
+}
+
+.list-new-property-form > .list-new-property-form-footer > button {
+  min-height: 1.35vw;
+  padding: 0.25vw 0.75vw;
+  opacity: 0.45;
+}
+
+.list-new-property-form > .list-new-property-form-footer > button.ready {
+  border-color: rgba(0, 120, 212, 0.8);
+  background: var(--blue-color);
+  opacity: 1;
+}

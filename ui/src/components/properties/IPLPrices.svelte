@@ -1,0 +1,20 @@
+<script lang="ts">
+ import {onMount} from 'svelte'
+ import {SendNUI} from '@utils/SendNUI'
+ import {iplLabel} from '@utils/iplLabels'
+ import {t} from '@utils/i18n'
+ let data:any=null,busy=false,message='',search='',interior='',category='',draft:Record<string,number>={}
+ async function load(){busy=true;try{const r=await SendNUI('iplPrices',{});if(r?.success){data=r;draft={}}else message=r?.message||t('Falha de comunicação.')}finally{busy=false}}
+ async function save(){busy=true;try{const r=await SendNUI('iplPrices',{action:'save',input:{revision:data.revision,prices:draft}});if(r?.success){data=r;draft={};message=t('Preços salvos.')}else message=r?.message||t('Falha de comunicação.')}finally{busy=false}}
+ onMount(()=>{void load()})
+ $: selected=data?.interiors.find(i=>i.name===interior)
+ $: keys=selected?new Set(selected.groups.flatMap(g=>g.keys)):null
+ $: categories=[...new Set((data?.items||[]).filter(i=>!keys||keys.has(i.key)).map(i=>i.category))] as string[]
+ $: items=(data?.items||[]).filter(i=>(!keys||keys.has(i.key))&&(!category||i.category===category)&&`${i.category} ${i.label}`.toLowerCase().includes(search.toLowerCase()))
+</script>
+<div class="prices"><header><div><small>FORGE · IPL</small><h1>{t('Catálogo de personalização')}</h1><p>{t('Preços compartilhados por categoria e opção. Cada imóvel mostra apenas as opções compatíveis.')}</p></div><button disabled={busy} on:click={load}>{t('Atualizar')}</button></header>
+{#if message}<p role="status">{message}</p>{/if}
+{#if data}<div class="filters"><input placeholder={t('Buscar categoria ou opção')} aria-label={t('Buscar categoria ou opção')} bind:value={search}/><select aria-label={t('Interior')} bind:value={interior} on:change={()=>category=''}><option value="">{t('Todos os interiores')}</option>{#each data.interiors as i}<option value={i.name}>{i.name} · {i.groups.length} {t('categorias')}</option>{/each}</select><select aria-label={t('Categoria')} bind:value={category}><option value="">{t('Todas as categorias')}</option>{#each categories as c}<option value={c}>{c}</option>{/each}</select></div>
+{#if selected&&!selected.groups.length}<p>{t('Este interior não possui opções de personalização no provedor instalado.')}</p>{/if}
+<div class="table"><table><thead><tr><th>{t('Categoria')}</th><th>{t('Modelo / textura')}</th><th>{t('Valor (R$)')}</th></tr></thead><tbody>{#each items as item}<tr><td>{iplLabel(item.category)}<small>{item.category}</small></td><td>{item.label}<small>{(item.textures||[]).join(' · ')}</small></td><td><input aria-label={item.category+' '+item.label} type="number" min="0" max="10000000" step="1" value={draft[item.key]??item.price} on:input={e=>draft={...draft,[item.key]:Number(e.currentTarget.value)}}/></td></tr>{/each}</tbody></table></div><footer><span>{items.length} {t('opções')} · {Object.keys(draft).length} {t('alterações')}</span><button class="primary" disabled={busy||!Object.keys(draft).length} on:click={save}>{t('Salvar preços')}</button></footer>{/if}</div>
+<style>.prices{height:100%;display:flex;flex-direction:column;padding:28px;min-height:0}header{display:flex;align-items:center;justify-content:space-between;gap:15px}h1{font-size:24px;margin:8px 0}small{color:#ff9a35}p,footer{color:#aaa;font-size:12px}.filters{display:flex;gap:10px;margin:20px 0}.filters>*{min-width:0;flex:1}input,select{background:#17171c;color:#eee;border:1px solid #38383f;padding:10px;border-radius:7px;font-size:12px}button{padding:10px 15px;background:#25252b;color:#eee;border-radius:7px}button:disabled{opacity:.4}.table{overflow:auto;flex:1;border:1px solid #33333a;border-radius:9px}table{width:100%;font-size:12px;text-align:left;border-collapse:collapse}th{position:sticky;top:0;background:#25252c}td,th{padding:12px;border-bottom:1px solid #33333a}tr:nth-child(even){background:#17171b}td input{width:130px}footer{display:flex;justify-content:space-between;align-items:center;padding-top:16px}td small{display:block;max-width:450px;overflow-wrap:anywhere;color:#898993;font-size:10px;margin-top:4px}.primary{background:#ff7a1a;color:#15100c}</style>
