@@ -59,8 +59,11 @@ end
 
 local function canManageFurniture(source)
     local Player = QBCore.Functions.GetPlayer(source)
-    if not Player or not RealtorJobs[Player.PlayerData.job.name] then return false end
-    local grade = Player.PlayerData.job.grade
+    if not Player or not Player.PlayerData then return false end
+    if RealtorAdminAllowed(source) then return true end
+    local job = Player.PlayerData.job
+    if not job or not RealtorJobs[job.name] then return false end
+    local grade = job.grade
     grade = type(grade) == 'table' and (grade.level or grade.grade) or grade
     return (tonumber(grade) or 0) >= (tonumber(Config.RealtorPerms.manageFurniture) or 2)
 end

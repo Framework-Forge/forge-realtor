@@ -1,7 +1,15 @@
+function RealtorAdminAllowed(source)
+    if type(source) ~= 'number' or source <= 0 then return false end
+    local allowed = IsPlayerAceAllowed(source, 'forge-core.admin')
+    return allowed == true or allowed == 1
+end
+
 function RealtorIsBoss(source)
     local core=exports['qb-core']:GetCoreObject()
     local player=core.Functions.GetPlayer(source)
-    local job=player and player.PlayerData.job
+    if not player or not player.PlayerData then return false end
+    if RealtorAdminAllowed(source) then return true end
+    local job=player.PlayerData.job
     if not job or not RealtorJobs[job.name] then return false end
     if job.isboss==true or (type(job.grade)=='table' and job.grade.isboss==true) then return true end
     local level=type(job.grade)=='table' and job.grade.level or job.grade
@@ -12,13 +20,47 @@ end
 pr_lib.callback.register('forge-realtor:isBoss',function(source) return RealtorIsBoss(source) end)
 function RealtorAllowed(source, permission)
     if RealtorIsBoss(source) then return true end
-    if pr_lib.ace and pr_lib.ace.isPlayerAceAllowed and pr_lib.ace.isPlayerAceAllowed(source,'forge-core.admin') then return true end
     local player=exports['qb-core']:GetCoreObject().Functions.GetPlayer(source)
     local job=player and player.PlayerData.job
     if not job or not RealtorJobs[job.name] or job.onduty==false then return false end
     local grade=type(job.grade)=='table' and job.grade.level or job.grade
     return (tonumber(grade) or 0)>=(tonumber(Config.RealtorPerms[permission]) or 2)
 end
+exports('CanOpenForgeBossPanel', function(source)
+    return GetInvokingResource() == 'forge-boss' and RealtorAdminAllowed(source)
+end)
+pr_lib.callback.register('forge-realtor:canOpenStaffTablet', RealtorAdminAllowed)
+
+pr_lib.addCommand('realtoradmin', {
+    help = 'Abrir a administração do Forge Realtor',
+    access = 'admin',
+    restricted = true,
+    ace = 'forge-core.admin',
+    canAccess = RealtorAdminAllowed,
+    suggestionAccess = RealtorAdminAllowed,
+}, function(source)
+    if RealtorAdminAllowed(source) then TriggerClientEvent('forge-realtor:client:openStaffTablet', source) end
+end)
+
+for _, definition in ipairs({
+    { name = 'realtor_doorsdiag', action = 'diagnose', help = 'Consultar o registro físico das trancas' },
+    { name = 'realtor_doorsrefresh', action = 'refresh', help = 'Atualizar o registro físico das trancas' },
+}) do
+    pr_lib.addCommand(definition.name, {
+        help = definition.help,
+        access = 'admin',
+        restricted = true,
+        ace = 'forge-core.admin',
+        canAccess = RealtorAdminAllowed,
+        suggestionAccess = RealtorAdminAllowed,
+        params = {{ name = 'property', type = 'number', help = 'ID do imóvel' }},
+    }, function(source, args)
+        if RealtorAdminAllowed(source) then
+            TriggerClientEvent('forge-realtor:client:doorsAdmin', source, definition.action, args.property)
+        end
+    end)
+end
+
 local editingDoors={}
 pr_lib.callback.register('forge-realtor:doors',function(source,id,action,index,data)
     if not RealtorIsBoss(source) then return {success=false,message=HousingT('Sem permissão.')} end

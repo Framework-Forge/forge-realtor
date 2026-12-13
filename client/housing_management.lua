@@ -95,8 +95,8 @@ RegisterNUICallback('removeOwnerConfirmed',function(data,cb)
 end)
 
 -- Read-only diagnostic: no state changes and no recurring output.
-RegisterCommand('realtor_doorsdiag', function(_, args)
-    local propertyId = tonumber(args[1])
+local function diagnoseDoors(id)
+    local propertyId = tonumber(id)
     if not propertyId then
         pr_lib.Notify({description=HousingT('Use /realtor_doorsdiag ID_DO_IMOVEL'),type='inform'})
         return
@@ -131,10 +131,10 @@ RegisterCommand('realtor_doorsdiag', function(_, args)
         end
     end
     pr_lib.Notify({description=HousingT('Diagnóstico das trancas exibido no F8.'),type='inform'})
-end,false)
+end
 
-RegisterCommand('realtor_doorsrefresh',function(_,args)
-    local propertyId=tonumber(args[1])
+local function refreshDoors(id)
+    local propertyId=tonumber(id)
     if not propertyId then pr_lib.Notify({description=HousingT('Use /realtor_doorsrefresh ID_DO_IMOVEL'),type='inform'});return end
     local result=pr_lib.callback.await('forge-realtor:doors',15000,propertyId,'list')
     if not result or not result.success then
@@ -150,8 +150,13 @@ RegisterCommand('realtor_doorsrefresh',function(_,args)
         end
     end
     pr_lib.Notify({description=failed==0 and HousingT('Registros físicos das trancas conferidos. Teste trancar e destrancar.') or (HousingT('%s tranca(s) sem confirmação física. Veja o F8.')):format(failed),type=failed==0 and 'success' or 'error'})
-end,false)
+end
 
+RegisterNetEvent('forge-realtor:client:doorsAdmin', function(action, id)
+    if source ~= 65535 then return end
+    if action == 'diagnose' then diagnoseDoors(id)
+    elseif action == 'refresh' then refreshDoors(id) end
+end)
 
 RegisterNUICallback('propertyZoneDebug',function(data,cb)
     if not pr_lib.callback.await('forge-realtor:isBoss',10000) then cb({success=false,message=HousingT('Apenas o boss pode visualizar a zona.')});return end

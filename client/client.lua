@@ -10,6 +10,7 @@ local blipsOwned = {}
 
 local UIOpen = false
 local UITempHidden = false
+local staffTablet = false
 
 local function getUiConfig()
     local uiConfig = {}
@@ -88,19 +89,36 @@ end
 RegisterNetEvent('forge-realtor:client:furnitureCatalogUpdated', function(catalog)
     SendNUIMessage({ action = 'setFurnitureCatalog', data = catalog })
 end)
-local function toggleUI(bool,ownerId)
+local function publishRealtorGrade(jobInfo)
+    local level = -1
+    if jobInfo and RealtorJobs[jobInfo.name] then
+        level = tonumber(type(jobInfo.grade) == 'table' and jobInfo.grade.level or jobInfo.grade) or -1
+    end
+    if staffTablet then level = math.max(level, tonumber(Config.RealtorPerms.manageFurniture) or 2) end
+    SendNUIMessage({action='setRealtorGrade',data=level})
+end
+
+local function toggleUI(bool,ownerId,staff)
     if bool and not UiLoaded then
         pr_lib.Notify({description=HousingT('UI not loaded!'),type='error'})
         return
     end
     if not bool then exports['forge-housing']:CancelIPLPreview() end
     if not bool and RealtorInteriorRelease then RealtorInteriorRelease() end
-    if bool then CreateThread(function()
-        local boss=pr_lib.callback.await("forge-realtor:isBoss",10000)==true
-        SendNUIMessage({action="setRealtorBoss",data=boss})
-    end) end
 	uiGeneration=uiGeneration+1
 	UIOpen = bool
+    staffTablet = bool and staff == true
+    if bool then
+        local generation = uiGeneration
+        publishRealtorGrade((QBCore.Functions.GetPlayerData() or {}).job)
+        SendNUIMessage({action="setRealtorBoss",data=staffTablet})
+        if not staffTablet then
+            CreateThread(function()
+                local boss=pr_lib.callback.await("forge-realtor:isBoss",10000)==true
+                if UIOpen and generation == uiGeneration then SendNUIMessage({action="setRealtorBoss",data=boss}) end
+            end)
+        end
+    end
     SendNUIMessage({action="setOwnerProperty",data=bool and ownerId and tostring(ownerId) or false})
 	UITempHidden = false
 	SetNuiFocusKeepInput(false)
@@ -139,22 +157,13 @@ RegisterNUICallback("hideUI", function(_, cb)
 end)
 
 local function refreshBoss()
+    local generation = uiGeneration
     local boss=pr_lib.callback.await('forge-realtor:isBoss',10000)==true
-    SendNUIMessage({action='setRealtorBoss',data=boss})
+    if UIOpen and generation == uiGeneration then SendNUIMessage({action='setRealtorBoss',data=boss}) end
 end
 local function setRealtor(jobInfo)
     if UIOpen then CreateThread(refreshBoss) end
-	if jobInfo and RealtorJobs[jobInfo.name] then
-		SendNUIMessage({
-			action = "setRealtorGrade",
-			data = jobInfo.grade.level
-		})
-	else 
-		SendNUIMessage({
-			action = "setRealtorGrade",
-			data = -1
-		})
-	end
+    publishRealtorGrade(jobInfo)
 end
 RegisterNetEvent("QBCore:Client:OnJobUpdate", setRealtor)
 AddEventHandler('forge-realtor:client:uiReady',function()
@@ -203,6 +212,46 @@ RegisterNetEvent('forge-realtor:client:toggleUI', function()
     if not PlayerData.metadata["isdead"] and not PlayerData.metadata["inlaststand"] and not PlayerData.metadata["ishandcuffed"] and not IsPauseMenuActive() then
 		toggleUI(not UIOpen)
 	end
+end)
+
+local function openStaffTablet(isActive)
+    local generation = uiGeneration
+    local allowed = pr_lib.callback.await('forge-realtor:canOpenStaffTablet', 5000)
+    if not isActive() or generation ~= uiGeneration then return false end
+    if allowed ~= true then return 'Você não possui o ACE administrativo do Forge Core.' end
+    if not UiLoaded then return 'O tablet ainda está carregando. Tente novamente.' end
+    local player = QBCore.Functions.GetPlayerData()
+    local metadata = player and player.metadata
+    if not metadata or not player.citizenid or metadata.isdead or metadata.inlaststand or metadata.ishandcuffed or IsPauseMenuActive() then
+        return 'O tablet não está disponível no estado atual do personagem.'
+    end
+    toggleUI(true, nil, true)
+    return UIOpen
+end
+
+local function queueStaffTablet(isActive, finish)
+    CreateThread(function()
+        local ok, result = pcall(openStaffTablet, isActive)
+        finish(ok and result or false)
+    end)
+    return true
+end
+
+exports('OpenForgeBossAdminPanel', function(_, isActive, finish)
+    if GetInvokingResource() ~= 'forge-boss' then return false end
+    return queueStaffTablet(isActive, finish)
+end)
+
+exports('OpenHousingAdminTablet', function(isActive, finish)
+    if GetInvokingResource() ~= 'forge-housing' then return false end
+    return queueStaffTablet(isActive, finish)
+end)
+
+RegisterNetEvent('forge-realtor:client:openStaffTablet', function()
+    if source ~= 65535 then return end
+    queueStaffTablet(function() return true end, function(result)
+        if type(result) == 'string' then pr_lib.Notify({description=result,type='error'}) end
+    end)
 end)
 
 -- Callbacks

@@ -6,7 +6,7 @@ game "gta5"
 name 'forge-realtor'
 description 'Forge Realtor'
 author "Xirvin & Project Sloth"
-version '2.0.3'
+version '2.0.4'
 
 lua54 'yes'
 
